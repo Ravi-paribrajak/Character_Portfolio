@@ -1,6 +1,8 @@
-# Freefall Portfolio
+# Character Portfolio
 
 My portfolio, where I get knocked out of my chair and fall through the whole page.
+
+Open source, plain HTML, CSS and JavaScript, no build step. Fork it and make it yours.
 
 It opens on a morning sky with my name in giant letters and me sitting in front of it, coffee in one hand and a yo-yo in the other. Scroll, and I leave the chair. I tumble past the About section, the projects and the timeline while the sky goes from morning to golden hour to night, and I land on my feet next to the contact link. The coffee survives. So does the yo-yo.
 
@@ -27,9 +29,13 @@ It opens on a morning sky with my name in giant letters and me sitting in front 
 
 ## Run it
 
-There is nothing to install and no build step. Download the folder and double-click `index.html`.
+There is nothing to install and no build step.
 
-If you prefer a local server:
+```bash
+git clone https://github.com/Ravi-paribrajak/Character_Portfolio.git
+```
+
+Then open the folder and double-click `index.html`. If you prefer a local server, run this inside the folder:
 
 ```bash
 python3 -m http.server 4173
@@ -69,6 +75,10 @@ A few details, if you're reading the code:
 
 The idea of a character falling through a portfolio came from a reel I saw online. The character, artwork, copy and code here are my own, made from scratch.
 
-You're welcome to read the code and learn from it. Please don't reuse my name, project screenshots or text as your own.
+## Licence
+
+The code is open source under the [MIT licence](LICENSE): use it, change it, ship your own portfolio with it.
+
+The parts that are about me are not included in that. Please swap out my name, the text in `js/content.js` and the screenshots in `assets/work/` for your own. If you keep the character, change his colours so he looks like you.
 
 Built by Ravi Paribrajak. More builds on [YouTube](https://www.youtube.com/@Ravi_Paribrajak), [Instagram](https://www.instagram.com/ravi_paribrajakk/) and [GitHub](https://github.com/Ravi-paribrajak).
