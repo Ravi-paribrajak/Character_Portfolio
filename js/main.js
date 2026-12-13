@@ -126,33 +126,35 @@
     const hairHi = mix(c.hair, '#9fb6e6', .36), eye = c.eyes || '#f39a2e';
 
     // Limbs are capsules with round ends centred on the joints, so two segments
-    // of the same colour meet as one piece at any angle (see buildActor).
+    // of the same colour meet as one piece at any angle (see buildActor). The
+    // sides between the joints are curves, which is what keeps him from looking boxy.
+    const tee = c.tee || '#1d2027';
     const thigh = o => `
-      <path class="b" d="M-25 0A25 25 0 0 1 25 0L22 92A22 22 0 0 1-22 92z" fill="${c.pants}" ${s}/>
-      <path class="d" d="M-25 0A25 25 0 0 1 25 0L24.4 22Q0 31-24.4 22z" fill="${pantsSh}"/>
-      <path class="d" d="M${-o * 19} 40q${o * 9} 8 ${o * 20} 3" ${fold}/>`;
+      <path class="b" d="M-21 0A21 21 0 0 1 21 0C23 32 20 62 18 92A18 18 0 0 1-18 92C-20 62-23 32-21 0z" fill="${c.pants}" ${s}/>
+      <path class="d" d="M-21 0A21 21 0 0 1 21 0C21.7 8 21.9 14 21.7 20Q0 28-21.7 20C-21.9 14-21.7 8-21 0z" fill="${pantsSh}"/>
+      <path class="d" d="M${-o * 15} 42q${o * 8} 7 ${o * 18} 3" ${fold}/>`;
     const shin = o => `
       <path d="M-21 82q-9 24 3 30h36q12-6 3-30z" fill="${c.shoes}" ${s}/>
       <path class="d" d="M-19 100q19-9 38 0" ${line(2.2)}/>
       <path class="d" d="M-6 89l2 7M3 89l2 7" fill="none" stroke="${c.hoodie}" stroke-width="3" stroke-linecap="round"/>
       <path d="M-24 106q-3 10 8 11h32q11-1 8-11q-24 6-48 0z" fill="#fff" ${s}/>
       <path class="d" d="M-18 112q18 3.5 36 0" fill="none" stroke="${c.hoodie}" stroke-width="2.4" stroke-linecap="round"/>
-      <path class="b" d="M-22 0A22 22 0 0 1 22 0L28 86Q0 98-28 86z" fill="${c.pants}" ${s}/>
-      <path class="d" d="M-28 86Q0 98 28 86" ${line(3)}/>
-      <path class="d" d="M${o * 6} 18h${o * 16}l${o * 1.5} 27h${-o * 17.5}zM${o * 6} 26h${o * 16.5}" ${fold} stroke-linejoin="round"/>
-      <path class="d" d="M${-o * 15} 9q${o * 7} 6 ${o * 15} 2M-23 64q11 9 27 4M-10 77q18 4 32-5" ${fold}/>`;
+      <path class="b" d="M-18 0A18 18 0 0 1 18 0C20 30 25 60 28 87Q0 99-28 87C-25 60-20 30-18 0z" fill="${c.pants}" ${s}/>
+      <path class="d" d="M-28 87Q0 99 28 87" ${line(3)}/>
+      <path class="d" d="M${o * 4} 21h${o * 12.5}l${o * 1.8} 24h${-o * 14.3}zM${o * 4} 28h${o * 13}" ${fold} stroke-linejoin="round"/>
+      <path class="d" d="M${-o * 12} 8q${o * 6} 5 ${o * 13} 2M-23 66q11 9 27 4M-10 78q18 4 32-5" ${fold}/>`;
     const upper = o => `
-      <path class="b" d="M-18 0A18 18 0 0 1 18 0L15 62A15 15 0 0 1-15 62z" fill="${c.hoodie}" ${s}/>
-      <path class="d" d="M${-o * 17.6} 10L${-o * 16} 44" ${line(3)}/>
-      <path class="d" d="M${-o * 10} 46q${o * 8} 6 ${o * 16} 1" ${line(1.8)} opacity=".5"/>`;
+      <path class="b" d="M-15 0A15 15 0 0 1 15 0C15 22 13 42 12 60A12 12 0 0 1-12 60C-13 42-15 22-15 0z" fill="${c.hoodie}" ${s}/>
+      <path class="d" d="M${-o * 14.8} 9L${-o * 13.6} 40" ${line(3)}/>
+      <path class="d" d="M${-o * 8} 44q${o * 7} 5 ${o * 14} 1" ${line(1.8)} opacity=".5"/>`;
     const fore = `
-      <path d="M-9 53q-4 19 9 22q13-3 9-22z" fill="${c.skin}" ${s}/>
-      <path class="d" d="M-3 67v5M2 68v5" ${line(1.6)}/>
-      <path class="b" d="M-15 0A15 15 0 0 1 15 0L13.5 50h-27z" fill="${c.hoodie}" ${s}/>
-      <path class="d" d="M-9 30q8 5 17 0" ${line(1.8)} opacity=".5"/>
-      <rect x="-15" y="44" width="30" height="13" rx="5.5" fill="${hoodSh}" ${s}/>
-      <path class="d" d="M-7 46.5v8M0 46.5v8M7 46.5v8" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round" opacity=".4"/>`;
-    const string = `<path class="d" d="M0 0v26" fill="none" stroke="${c.cream}" stroke-width="3.5" stroke-linecap="round"/><circle class="d" cx="0" cy="29" r="3.2" fill="${c.cream}" stroke="${INK}" stroke-width="1.5"/>`;
+      <path d="M-8 50q-4 17 8 20q12-3 8-20z" fill="${c.skin}" ${s}/>
+      <path class="d" d="M-3 62v5M2 63v5" ${line(1.6)}/>
+      <path class="b" d="M-12 0A12 12 0 0 1 12 0C12.6 18 11.4 34 10.5 47h-21C-11.4 34-12.6 18-12 0z" fill="${c.hoodie}" ${s}/>
+      <path class="d" d="M-7 26q7 4 14 0" ${line(1.8)} opacity=".5"/>
+      <rect x="-12" y="42" width="24" height="11" rx="5" fill="${hoodSh}" ${s}/>
+      <path class="d" d="M-5.5 44.5v6M0 44.5v6M5.5 44.5v6" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round" opacity=".4"/>`;
+    const string = `<path class="d" d="M0 0v24" fill="none" stroke="${c.cream}" stroke-width="3" stroke-linecap="round"/><circle class="d" cx="0" cy="27" r="3" fill="${c.cream}" stroke="${INK}" stroke-width="1.5"/>`;
     const eyeArt = d => `<path d="M${-21.5 * d}-44.5Q${-13.5 * d}-52 ${-5 * d}-45.5Q${-5.5 * d}-38 ${-12.5 * d}-37.5Q${-19.5 * d}-37.5 ${-21.5 * d}-44.5z" fill="#fff"/>`;
     const irisArt = x => `
       <ellipse cx="${x}" cy="-43.6" rx="5" ry="5.6" fill="${eye}" stroke="${INK}" stroke-width="1.3"/>
@@ -161,20 +163,24 @@
       <circle cx="${x - 1.9}" cy="-46" r="1.55" fill="#fff"/><circle cx="${x + 1.9}" cy="-41.2" r=".8" fill="#fff"/>`;
 
     return {
-      hood: `<path d="M-43-150Q-50-181 0-183Q50-181 43-150Q0-139-43-150z" fill="${hoodSh}" ${s}/>`,
+      hood: `<path d="M-33-134Q-39-163 0-165Q39-163 33-134Q0-125-33-134z" fill="${hoodSh}" ${s}/>`,
       thL: thigh(-1), thR: thigh(1), shL: shin(-1), shR: shin(1),
+      // an open, waist-length jacket over a longer dark tee
       torso: `
-        <path class="b" d="M-49 6C-56-40-70-90-74-132A18 18 0 0 1-56-150Q-38-153-22-158H22Q38-153 56-150A18 18 0 0 1 74-132C70-90 56-40 49 6Q0 18-49 6z" fill="${c.hoodie}" ${s}/>
-        <path class="d" d="M40-154Q50-152 56-150A18 18 0 0 1 74-132C70-90 56-40 49 6q-10 3-23 5Q48-70 40-154z" fill="${hoodSh}"/>
-        <path class="d" d="M-50.5-8Q0 4 50.5-8L49 6Q0 18-49 6z" fill="${hoodSh}"/>
-        <path class="d" d="M-50.5-8Q0 4 50.5-8" ${line(2.2)}/>
-        <path class="d" d="M-32-1v9M-11 2v9M11 2v9M32-1v9" ${line(1.3)} opacity=".35"/>
-        <path class="d" d="M-30-15-34-37q0-6 6-9l10-7h36l10 7q6 3 6 9l-4 22z" fill="${mix(c.hoodie, hoodSh, .5)}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
-        <path class="d" d="M-34-37q9 3 12 14M34-37q-9 3-12 14" ${line(1.6)} opacity=".55"/>
-        <path class="d" d="M-63-72q9 7 16 2M-24-86q24 9 48 0" ${line(1.8)} opacity=".45"/>
-        <path class="d" d="M-17-160 0-132 17-160z" fill="#1d2027"/>
-        <path class="d" d="M-37-158Q-23-126 0-117Q23-126 37-158Q19-137 0-133Q-19-137-37-158z" fill="${hoodSh}" ${s} stroke-width="2.5"/>
-        <path class="d" d="M-41-108l-6 6 6 6M-26-108l6 6-6 6M-31-110l-5 16" fill="none" stroke="${c.cream}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+        <path d="M-31-22-34 9Q0 17 34 9L31-22z" fill="${tee}" ${s}/>
+        <path class="b" d="M-38-3C-37-16-32-28-33-42C-34-66-46-86-52-104L-63-120A15 15 0 0 1-48-135Q-32-139-18-146H18Q32-139 48-135A15 15 0 0 1 63-120L52-104C46-86 34-66 33-42C32-28 37-16 38-3Q0 6-38-3z" fill="${c.hoodie}" ${s}/>
+        <path class="d" d="M48-135A15 15 0 0 1 63-120L52-104C46-86 34-66 33-42C32-28 37-16 38-3q-5 1.4-11 2.4C26-16 22-28 23-42C24-70 40-96 42-136z" fill="${hoodSh}"/>
+        <path class="d" d="M-36.6-14H36.6L38-3Q0 6-38-3z" fill="${hoodSh}"/>
+        <path class="d" d="M-36.6-14H36.6" ${line(2)}/>
+        <path class="d" d="M-30-11v8M-23-11v9M23-11v9M30-11v8" ${line(1.2)} opacity=".35"/>
+        <path class="d" d="M-31-45l6 17M31-45l-6 17" ${line(2)} opacity=".7"/>
+        <path class="d" d="M-33-53q6 5 11 1M33-53q-6 5-11 1M-45-93q8 6 13 3" ${line(1.7)} opacity=".45"/>
+        <path class="d" d="M-34-99l-5 5 5 5M-23-99l5 5-5 5M-27-101l-4 14" fill="none" stroke="${c.cream}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="d" d="M-9-147C-10-110-12-52-16-2Q0 3 16-2C12-52 10-110 9-147z" fill="${tee}"/>
+        <path class="d" d="M-8-72q8 5 16 0M-10-36q10 5 20 0" fill="none" stroke="${mix(tee, '#ffffff', .2)}" stroke-width="1.6" stroke-linecap="round"/>
+        <path class="d" d="M-9-147C-10-110-12-52-16-2M9-147C10-110 12-52 16-2" ${line(2.2)}/>
+        <path class="d" d="M-21-145C-24-132-18-116-11-106L-10-128C-10.4-136-10-142-9-147z" fill="${hoodSh}" ${s} stroke-width="2.2"/>
+        <path class="d" d="M21-145C24-132 18-116 11-106L10-128C10.4-136 10-142 9-147z" fill="${hoodSh}" ${s} stroke-width="2.2"/>`,
       strL: string, strR: string,
       mug: `
         <path d="M-4-16q17 0 17 12T-4 8" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
@@ -470,7 +476,7 @@
   /* =====================================================================
      5. The character
      ===================================================================== */
-  const RIG = { hipX: 24, thigh: 92, shin: 90, shX: 56, shY: -132, upper: 62, fore: 62, neckY: -150 };
+  const RIG = { hipX: 20, thigh: 92, shin: 90, shX: 48, shY: -120, upper: 60, fore: 58, neckY: -138, head: .9 };
   const POSES = {
     sit:   { torso: 0, head: -4, thL: 54, thR: 64, thS: .72, shL: 4,   shR: -16,  uaL: 22,  faL: 140, uaR: 30,  faR: 76,  fsL: 1, fsR: 1,   wind: 0,  free: 0, str: 0 },
     fall:  { torso: 0, head: -8, thL: 26, thR: 40, thS: 1,   shL: -20, shR: 14,  uaL: 122, faL: 152, uaR: 132, faR: 100, fsL: 1, fsR: 1,   wind: 1,  free: 1, str: 162 },
@@ -517,7 +523,7 @@
     const rot = (x, y) => [x * ct - y * st, x * st + y * ct];
     setPart('torso', 0, 0, p.torso); setPart('hood', 0, 0, p.torso);
     const [nx, ny] = rot(0, RIG.neckY);
-    setPart('head', nx, ny, p.torso + p.head);
+    setPart('head', nx, ny, p.torso + p.head, RIG.head, RIG.head);
     let footY = 0, handL = [0, 0];
     for (const side of [-1, 1]) {
       const L = side < 0 ? 'L' : 'R';
@@ -534,9 +540,9 @@
       setPart('ua' + L, sx, sy, -side * p['ua' + L]);
       setPart('fa' + L, ex, ey, -side * p['fa' + L], 1, fs);
       if (side < 0) handL = [ex - Math.sin(fa) * RIG.fore * fs, ey + Math.cos(fa) * RIG.fore * fs];
-      else actor.handR = [ex + Math.sin(fa) * (RIG.fore + 7) * fs, ey + Math.cos(fa) * (RIG.fore + 7) * fs];
+      else actor.handR = [ex + Math.sin(fa) * (RIG.fore + 4) * fs, ey + Math.cos(fa) * (RIG.fore + 4) * fs];
       // hoodie strings
-      const [gx, gy] = rot(side * 11, -138);
+      const [gx, gy] = rot(side * 10.5, -126);
       const flut = REDUCED ? 0 : Math.sin(t * 9 + side) * 14 * p.wind;
       setPart('str' + L, gx, gy, p.torso + side * (-p.str + flut));
     }
@@ -551,6 +557,41 @@
     const hw = `translate(0 -90) scale(1 ${(.1 + clamp(p.wind, 0, 1.1) * .9).toFixed(3)}) translate(0 90)`;
     actor.hairwind.forEach(h => h.setAttribute('transform', hw));
     actor.footY = footY;
+  }
+
+  /* The opening: a climb through cloud, the name slams in, and he drops into
+     the chair. CSS runs the pictures (see "Opening sequence" in style.css);
+     this keeps the altimeter, his pose and the landing in step with it. */
+  const IN = { climb: 1, hit: 2.11, end: 3.4 };
+  const intro = { on: false, landed: true, t0: 0, alt: 1, num: $('.intro__alt-num'), shown: -1 };
+  function startIntro() {
+    if (intro.on || !root.classList.contains('has-intro')) return;
+    intro.on = true; intro.landed = false; intro.alt = 0; intro.t0 = performance.now();
+    root.classList.add('intro-run');
+  }
+  function endIntro() {
+    const was = intro.on;
+    intro.on = false; intro.landed = true; intro.alt = 1;
+    root.classList.remove('has-intro', 'intro-run');
+    if (was) { requestAnimationFrame(() => measure()); setTimeout(() => root.classList.remove('intro-hit'), 1200); }
+  }
+  function introFrame(now) {
+    if (!intro.on) return;
+    const ti = (now - intro.t0) / 1000;
+    intro.alt = 1 - (1 - clamp(ti / IN.climb, 0, 1)) ** 3;
+    const big = Math.round(C.startAltitude * intro.alt / 10) * 10;
+    if (big !== intro.shown) { intro.shown = big; intro.num.textContent = big.toLocaleString('en-US') + ' m'; }
+    if (!intro.landed && ti >= IN.hit) {
+      intro.landed = true;
+      root.classList.add('intro-hit');
+      // the letters take the shock: nearest ones jump the most
+      letters.forEach(l => {
+        const dx = l.cx - M.seat.x, dy = l.cy - M.seat.y, d = Math.hypot(dx, dy) || 1, f = clamp(1.25 - d / (nameSize * 2.2), .25, 1);
+        l.vx += dx / d * 520 * f; l.vy -= 420 * f; l.vr += (dx > 0 ? 1 : -1) * 150 * f;
+      });
+      actor.vel.head += 420; actor.vel.thL += 260; actor.vel.thR += 260;
+    }
+    if (ti >= IN.end) endIntro();
   }
 
   /* The yo-yo: a weight on a string, simulated upright (screen-oriented) so it
@@ -643,6 +684,8 @@
       state = t - actor.landedAt < .3 ? 'squat' : 'cheer';
     } else state = gT > .6 ? 'brace' : 'fall';
     if (gT < .97 && actor.landedAt) { actor.landedAt = 0; document.body.classList.remove('is-landed'); }
+    const dropping = intro.on && !intro.landed;
+    if (dropping && state === 'sit') state = 'fall';
     if (state !== actor.state) { actor.state = state; actor.el.dataset.state = state; }
     const seated = wSeat > .9;
     if (seated !== actor.wasSeated) { actor.wasSeated = seated; document.body.classList.toggle('chair-empty', !seated); }
@@ -675,12 +718,12 @@
       }
     });
     poseActor(actor.cur, t);
-    yoFrame(t, dt, r, state, air, x, y, sc);
+    yoFrame(t, dt, r, state, dropping ? 1 : air, x, y, sc);
 
     // eyes: follow the cursor while seated, blink now and then
     let ex = 0, ey = 0;
     if (state === 'sit' && S.px > -999) {
-      const dx = S.px - x, dy = S.py - (y - 195 * sc), d = Math.hypot(dx, dy) || 1;
+      const dx = S.px - x, dy = S.py - (y + (RIG.neckY - 40) * sc), d = Math.hypot(dx, dy) || 1;
       ex = dx / d * 2.2; ey = dy / d * 1.4;
     }
     if (t > actor.blinkAt + .13) actor.blinkAt = t + rand(2, 5);
@@ -691,7 +734,7 @@
     actor.el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
     actor.body.style.transform = `rotate(${r.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
     actor.wind.style.transform = `scale(${(sc / k).toFixed(3)})`;
-    actor.wind.style.setProperty('--wind', (air * clamp(.3 + speed, 0, 1)).toFixed(3));
+    actor.wind.style.setProperty('--wind', dropping ? '1' : (air * clamp(.3 + speed, 0, 1)).toFixed(3));
     landingEl.style.setProperty('--g', wG.toFixed(3));
   }
 
@@ -720,9 +763,10 @@
     if ((nightW > .55) !== night) { night = nightW > .55; document.body.classList.toggle('is-night', night); }
 
     // altimeter
-    const alt = Math.round(C.startAltitude * (1 - p) / 5) * 5;
+    const pa = 1 - (1 - p) * intro.alt;
+    const alt = Math.round(C.startAltitude * (1 - pa) / 5) * 5;
     if (alt !== lastAlt) { lastAlt = alt; altVal.textContent = alt.toLocaleString('en-US') + ' m'; }
-    altEl.style.setProperty('--p', p.toFixed(4));
+    altEl.style.setProperty('--p', pa.toFixed(4));
 
     // clouds
     if (!REDUCED) for (const c of cloudEls) {
@@ -927,6 +971,15 @@
   if ('ResizeObserver' in window) new ResizeObserver(queueMeasure).observe(document.body);
 
   measure();
+
+  if (window.scrollY > 40) endIntro();
+  else {
+    const go = () => requestAnimationFrame(() => { measure(); startIntro(); });
+    const fonts = document.fonts && document.fonts.load ? document.fonts.load('900 1em Archivo').catch(() => {}) : Promise.resolve();
+    Promise.race([fonts, new Promise(r => setTimeout(r, 1500))]).then(go);
+    const skip = e => { if (e.type !== 'keydown' || /^(Arrow|Page|End|Home| |Tab)/.test(e.key)) endIntro(); };
+    ['wheel', 'touchmove', 'keydown'].forEach(n => window.addEventListener(n, skip, { passive: true }));
+  }
   S.y = S.smooth = window.scrollY;
 
   let last = performance.now();
@@ -938,6 +991,7 @@
     S.smooth = REDUCED ? S.y : lerp(S.smooth, S.y, 1 - Math.exp(-real * 9));
     if (Math.abs(S.y - S.smooth) < .2) S.smooth = S.y;
     S.vel = real > 0 ? (S.smooth - prev) / real / 16 : 0;
+    introFrame(now);
     sceneryFrame(S.t);
     lettersFrame(dt);
     actorFrame(S.t, dt);

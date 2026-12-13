@@ -189,20 +189,11 @@ main { position: relative; z-index: 1; overflow-x: clip; }
   -webkit-user-select: none; user-select: none;
 }
 .hl { display: inline-block; will-change: transform; }
-.hl__in {
-  display: inline-block;
-  animation: letter-drop 1.3s var(--bounce) both;
-  animation-delay: calc(.12s + var(--i) * .1s);
-}
-@keyframes letter-drop {
-  from { transform: translateY(-115vh) rotate(var(--r)); }
-  to   { transform: none; }
-}
+.hl__in { display: inline-block; }
 
 .hero__seat {
   position: absolute; left: 52%; top: var(--seat-y, 66%); z-index: 3;
   width: 0; height: 0;
-  animation: pop-in .8s .75s var(--spring) both;
 }
 .chair {
   position: absolute;
@@ -216,10 +207,6 @@ main { position: relative; z-index: 1; overflow-x: clip; }
   0% { transform: rotate(0); } 18% { transform: rotate(-5deg); } 42% { transform: rotate(3.4deg); }
   64% { transform: rotate(-1.8deg); } 84% { transform: rotate(.8deg); } 100% { transform: rotate(0); }
 }
-@keyframes pop-in {
-  from { opacity: 0; transform: translateY(46px) scale(.9); }
-  to   { opacity: 1; transform: none; }
-}
 
 .ol * { fill: #fff !important; stroke: #fff !important; stroke-width: 12px !important; stroke-linejoin: round; stroke-linecap: round; }
 .ol .d { display: none; }
@@ -231,7 +218,6 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 .hero__role, .hero__hint {
   position: absolute; bottom: clamp(22px, 5vh, 46px); z-index: 4;
   font-size: 13px; color: var(--ink);
-  animation: fade-in .8s 1.4s both;
 }
 .hero__role { left: var(--pad); }
 .hero__hint { right: var(--pad); color: var(--muted); }
@@ -539,7 +525,6 @@ main { position: relative; z-index: 1; overflow-x: clip; }
    The falling character
    ========================================================================== */
 .actor { position: fixed; left: 0; top: 0; z-index: 10; width: 0; height: 0; pointer-events: none; will-change: transform; }
-.actor__intro { animation: pop-in .8s .75s var(--spring) both; }
 .actor__body { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
 .actor__svg { position: absolute; left: -300px; top: -360px; overflow: visible; }
 
@@ -609,9 +594,99 @@ main { position: relative; z-index: 1; overflow-x: clip; }
   .foot__links { gap: 16px; }
 }
 
+/* ==========================================================================
+   Opening sequence
+   html.has-intro  set before first paint: everything waits off stage
+   html.intro-run  set by main.js when fonts are in: the sequence plays
+   html.intro-hit  set at the moment he lands in the chair
+   Timings here pair with IN in main.js.
+   ========================================================================== */
+.intro { display: none; }
+.has-intro .intro { display: block; position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.intro__fog { position: absolute; inset: 0; background: linear-gradient(#eef5fd, #cfe2f6); }
+.intro__cloud {
+  position: absolute; left: var(--x); top: 0; width: var(--w); height: 84vh;
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, .96), rgba(232, 241, 252, .7) 45%, rgba(198, 216, 238, .34) 72%, rgba(198, 216, 238, 0)) 0 0 / 64% 100% no-repeat,
+    radial-gradient(closest-side, rgba(255, 255, 255, .9), rgba(226, 237, 250, .6) 48%, rgba(204, 220, 240, .28) 74%, rgba(204, 220, 240, 0)) 100% 30% / 68% 88% no-repeat;
+  filter: blur(26px); transform: translate3d(0, -110vh, 0); will-change: transform;
+}
+.intro__alt {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; justify-items: center; gap: .5em; color: var(--navy); white-space: nowrap;
+}
+.intro__alt-cap { font-size: 12px; letter-spacing: .3em; opacity: .6; }
+.intro__alt-num { font-size: clamp(44px, 9vw, 128px); font-weight: 700; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.intro__bar { position: absolute; left: 0; right: 0; height: 11.5vh; background: #0b0d12; }
+.intro__bar--t { top: 0; }
+.intro__bar--b { bottom: 0; display: grid; place-items: center; }
+.intro__cap { font-size: 11px; letter-spacing: .32em; color: rgba(255, 255, 255, .62); opacity: 0; }
+
+.has-intro .hl__in { opacity: 0; }
+.has-intro .hero__seat, .has-intro .actor__intro { transform: translate3d(0, -130vh, 0); }
+.has-intro .nav { opacity: 0; }
+.has-intro .hero__role, .has-intro .hero__hint { opacity: 0; }
+
+.intro-run .intro__fog { animation: fog-out .8s .2s cubic-bezier(.4, 0, .6, 1) both; }
+.intro-run .intro__alt { animation: alt-out .32s .76s cubic-bezier(.5, 0, .8, .4) both; }
+.intro-run .intro__cloud { animation: cloud-rush .78s cubic-bezier(.45, 0, .85, .6) both; animation-delay: calc(var(--i) * .13s); }
+.intro-run .intro__cap { animation: cap 2.2s .25s linear both; }
+.intro-run .hero .clouds { animation: settle 2s cubic-bezier(.16, 1, .3, 1) both; }
+.intro-run .hl__in { animation: slam .62s cubic-bezier(.3, 0, .2, 1) both; animation-delay: calc(.85s + var(--i) * .11s); }
+.intro-run .hero__seat, .intro-run .actor__intro { animation: drop-in .82s 1.6s both; }
+.intro-run .intro__bar--t { animation: bar-t .7s 2.26s cubic-bezier(.7, 0, .2, 1) both; }
+.intro-run .intro__bar--b { animation: bar-b .7s 2.26s cubic-bezier(.7, 0, .2, 1) both; }
+.intro-run .nav { animation: nav-in .7s 2.43s cubic-bezier(.2, 1.3, .35, 1) both; }
+.intro-run .hero__role, .intro-run .hero__hint { animation: fade-up .7s 2.58s cubic-bezier(.2, .8, .3, 1) both; }
+
+@keyframes fog-out { to { opacity: 0; } }
+@keyframes alt-out { to { opacity: 0; transform: translate(-50%, -50%) scale(1.5); filter: blur(10px); } }
+@keyframes cloud-rush { from { transform: translate3d(0, -110vh, 0); } to { transform: translate3d(0, 150vh, 0); } }
+@keyframes cap { 0% { opacity: 0; } 14%, 86% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes settle { from { transform: translate3d(0, -62vh, 0); } to { transform: none; } }
+@keyframes slam {
+  0%   { opacity: 0; transform: scale(2.7) translateY(-5%); filter: blur(16px); }
+  52%  { opacity: 1; filter: blur(0); }
+  70%  { transform: scale(.955); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+/* he falls in under gravity, the chair's gas spring takes the hit */
+@keyframes drop-in {
+  0%   { transform: translate3d(0, -130vh, 0); animation-timing-function: cubic-bezier(.55, 0, .95, .55); }
+  62%  { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+  74%  { transform: translate3d(0, 13px, 0); animation-timing-function: ease-in-out; }
+  88%  { transform: translate3d(0, -5px, 0); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes bar-t { to { transform: translateY(-101%); } }
+@keyframes bar-b { to { transform: translateY(101%); } }
+@keyframes nav-in { from { opacity: 0; transform: translateX(-50%) translateY(-70px); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* the landing */
+.impact { position: absolute; opacity: 0; pointer-events: none; }
+.impact--ring {
+  left: calc(-150px * var(--k)); top: calc(128px * var(--k)); width: calc(300px * var(--k)); height: calc(46px * var(--k));
+  border: 3px solid rgba(23, 50, 79, .5); border-radius: 50%;
+}
+.impact--l, .impact--r {
+  top: calc(118px * var(--k)); width: calc(92px * var(--k)); height: calc(46px * var(--k)); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0));
+}
+.impact--l { left: calc(-120px * var(--k)); }
+.impact--r { left: calc(28px * var(--k)); }
+.intro-hit .impact--ring { animation: ring .7s cubic-bezier(.1, .7, .2, 1) both; }
+.intro-hit .impact--l { animation: puff-l .85s cubic-bezier(.1, .7, .2, 1) both; }
+.intro-hit .impact--r { animation: puff-r .85s cubic-bezier(.1, .7, .2, 1) both; }
+.intro-hit .hero__name { animation: jolt .5s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes jolt {
+  0% { translate: 0 0; } 14% { translate: -5px 9px; } 32% { translate: 4px -5px; }
+  52% { translate: -3px 3px; } 74% { translate: 1px -1px; } 100% { translate: 0 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hl__in, .hero__seat, .actor__intro, .hero__role, .hero__hint, .is-in .ch, .steam path, .actor__wind i, .hero__hint-arrow, .sky__stars, .cursor, .chair-empty .chair { animation: none !important; }
+  .is-in .ch, .steam path, .actor__wind i, .hero__hint-arrow, .sky__stars, .cursor, .chair-empty .chair { animation: none !important; }
   .ch { opacity: 1; }
   .card, .card:not(.is-in) { opacity: 1; transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg)); transition: none; }
   .stop:not(.is-on) .stop__body { opacity: 1; transform: none; }

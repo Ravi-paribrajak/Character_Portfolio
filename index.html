@@ -11,9 +11,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Arms the opening sequence before first paint; if the main script never starts it, the page shows anyway. -->
+  <script>
+    (function (d) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      d.classList.add('has-intro');
+      setTimeout(function () { if (!d.classList.contains('intro-run')) d.classList.remove('has-intro'); }, 4000);
+    })(document.documentElement);
+  </script>
 </head>
 <body>
   <a class="skip" href="#about">Skip to content</a>
+
+  <!-- Opening sequence: a climb through cloud behind film bars. Removed once it has played. -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro__fog"></div>
+    <i class="intro__cloud" style="--i:0;--x:-18vw;--w:86vw"></i>
+    <i class="intro__cloud" style="--i:1;--x:38vw;--w:92vw"></i>
+    <i class="intro__cloud" style="--i:2;--x:-30vw;--w:110vw"></i>
+    <i class="intro__cloud" style="--i:3;--x:22vw;--w:100vw"></i>
+    <i class="intro__cloud" style="--i:4;--x:-8vw;--w:120vw"></i>
+    <div class="intro__alt mono"><span class="intro__alt-cap">altitude</span><span class="intro__alt-num">0 m</span></div>
+    <i class="intro__bar intro__bar--t"></i>
+    <i class="intro__bar intro__bar--b"><span class="intro__cap mono">A portfolio in free fall</span></i>
+  </div>
 
   <!-- The sky is one fixed backdrop that moves from morning to night as you fall -->
   <div class="sky" aria-hidden="true">
@@ -51,6 +72,9 @@
       <div class="clouds clouds--front" data-clouds="heroFront"></div>
       <div class="hero__seat">
         <svg class="chair" viewBox="-230 -300 460 560" aria-hidden="true"></svg>
+        <span class="impact impact--ring" aria-hidden="true"></span>
+        <span class="impact impact--l" aria-hidden="true"></span>
+        <span class="impact impact--r" aria-hidden="true"></span>
       </div>
       <p class="hero__role mono"><span aria-hidden="true">&lt;/&gt;</span> <span class="hero__role-text"></span></p>
       <p class="hero__hint mono">Scroll to jump <span class="hero__hint-arrow" aria-hidden="true">↓</span></p>

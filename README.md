@@ -13,6 +13,8 @@ It opens on a morning sky with my name in giant letters and me sitting in front 
 
 ## What's in it
 
+- **An opening sequence.** Behind film bars, an altitude readout climbs to 3,800 m while cloud rushes past. The name slams in one letter at a time, then I drop out of the sky into the chair and the letters jump from the impact. Scroll at any point to skip it.
+
 - **An anime-style character that is animated, not a set of pictures.** He's drawn in SVG as jointed parts and posed in code, so his arms and legs flail in the wind, his hair stands on end, his eyes follow your cursor while he's seated, and he bends his knees when he lands.
 - **A yo-yo on a real string.** It's simulated, so it drops and sleeps while he sits, trails overhead during the fall, and swings away if you nudge it with your cursor.
 - **A sky that keeps time with the fall.** Morning, day, golden hour, then night with stars and a moon.
