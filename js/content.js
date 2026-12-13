@@ -92,11 +92,12 @@ window.PORTFOLIO = {
 
   // Make the character look like you.
   character: {
-    skin: "#c98f63",
+    skin: "#d39a6c",
+    eyes: "#f39a2e",
     hair: "#16181d",
     hoodie: "#ff5a2b",
     hoodieShade: "#d8431b",
-    pants: "#f4eddd",
+    pants: "#2b303b",
     shoes: "#ffffff",
     cream: "#fff6e2",
   },

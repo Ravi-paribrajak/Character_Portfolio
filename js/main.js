@@ -14,6 +14,9 @@
   const D2R = Math.PI / 180;
   const INK = '#14161a';
   const root = document.documentElement;
+  const rgb = h => /^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : [128, 128, 128];
+  const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const lum = h => { const [r, g, b] = rgb(h); return (r * .299 + g * .587 + b * .114) / 255; };
 
   /* =====================================================================
      1. Content
@@ -115,26 +118,61 @@
   function actorArt() {
     const c = C.character;
     const s = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
-    const thigh = `<path d="M-22-4q0-18 22-18t22 18l-2 90q-20 10-40 0z" fill="${c.pants}" ${s}/>`;
+    const line = w => `fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+    const dark = lum(c.pants) < .42;
+    const skinSh = mix(c.skin, '#6b2f16', .3), hoodSh = c.hoodieShade;
+    const pantsSh = mix(c.pants, '#000000', dark ? .34 : .16);
+    const fold = `fill="none" stroke="${dark ? mix(c.pants, '#ffffff', .3) : mix(c.pants, INK, .5)}" stroke-width="2.2" stroke-linecap="round"`;
+    const hairHi = mix(c.hair, '#9fb6e6', .36), eye = c.eyes || '#f39a2e';
+
+    const thigh = `
+      <path d="M-26-6q0-17 26-17t26 17q2 50-4 94q-22 11-44 0q-6-44-4-94z" fill="${c.pants}" ${s}/>
+      <path class="d" d="M9-22q17 3 17 16q2 50-4 94q-8 4-17 5q7-56 4-115z" fill="${pantsSh}"/>
+      <path class="d" d="M-16 20q10 9 21 3M-18 56q12 8 23-3" ${fold}/>`;
     const shin = `
-      <path d="M-19 79q-6 27 17 28h12q17-1 10-28q-20 7-39 0z" fill="${c.shoes}" ${s}/>
-      <path class="d" d="M-21 97q21 8 44 0" fill="none" ${s} stroke-width="2.5"/>
-      <path class="d" d="M-7 88l3 8M3 88l3 8" fill="none" stroke="${c.hoodie}" stroke-width="3" stroke-linecap="round"/>
-      <path d="M-20-8q20-10 40 0l4 86q-24 8-48 0z" fill="${c.pants}" ${s}/>`;
-    const upper = `<path d="M-16-6q0-14 16-14t16 14l-2 68q-14 8-28 0z" fill="${c.hoodie}" ${s}/>`;
+      <path d="M-21 80q-9 24 3 30h36q12-6 3-30z" fill="${c.shoes}" ${s}/>
+      <path class="d" d="M-19 98q19-9 38 0" ${line(2.2)}/>
+      <path class="d" d="M-6 87l2 7M3 87l2 7" fill="none" stroke="${c.hoodie}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-24 104q-3 10 8 11h32q11-1 8-11q-24 6-48 0z" fill="#fff" ${s}/>
+      <path class="d" d="M-18 110q18 3.5 36 0" fill="none" stroke="${c.hoodie}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M-22-6q22-13 44 0q2 44 8 90q-30 11-60 0q6-46 8-90z" fill="${c.pants}" ${s}/>
+      <path class="d" d="M9-12q11 2 13 6q2 44 8 90q-10 4-22 5q6-52 1-101z" fill="${pantsSh}"/>
+      <path class="d" d="M-19 28q8 6 17 2M-23 60q11 9 25 4M-9 75q17 4 30-5" ${fold}/>`;
+    const upper = `
+      <path d="M-18-6q0-16 18-16t18 16l-2 70q-16 8-32 0z" fill="${c.hoodie}" ${s}/>
+      <path class="d" d="M6-21q12 2 12 15l-2 70q-6 3-13 4q6-44 3-89z" fill="${hoodSh}"/>
+      <path class="d" d="M-12 34q8 6 15 2" ${line(2)}/>`;
     const fore = `
-      <circle cx="0" cy="62" r="11.5" fill="${c.skin}" ${s}/>
-      <path d="M-14-8q14-8 28 0l-1 52h-26z" fill="${c.hoodie}" ${s}/>
-      <rect x="-14.5" y="42" width="29" height="12" rx="5" fill="${c.hoodieShade}" ${s}/>`;
+      <path d="M-9 51q-4 19 9 22q13-3 9-22z" fill="${c.skin}" ${s}/>
+      <path class="d" d="M-3 65v5M2 66v5" ${line(1.6)}/>
+      <path d="M-16-8q16-9 32 0l-3 54h-26z" fill="${c.hoodie}" ${s}/>
+      <path class="d" d="M6-12q8 2 10 4l-3 54h-9q5-30 2-58z" fill="${hoodSh}"/>
+      <rect x="-14.5" y="43" width="29" height="12" rx="5" fill="${hoodSh}" ${s}/>
+      <path class="d" d="M-7 45v8M0 45v8M7 45v8" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>`;
     const string = `<path class="d" d="M0 0v26" fill="none" stroke="${c.cream}" stroke-width="3.5" stroke-linecap="round"/><circle class="d" cx="0" cy="29" r="3.2" fill="${c.cream}" stroke="${INK}" stroke-width="1.5"/>`;
+    const cup = (x, r) => `
+      <path d="M${x}-162q0-12 ${-x * .5}-16" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
+      <path class="d" d="M${x}-162q0-12 ${-x * .5}-16" fill="none" stroke="${c.cream}" stroke-width="4" stroke-linecap="round"/>
+      <g transform="rotate(${r} ${x} -146)"><rect x="${x - 9}" y="-162" width="18" height="31" rx="8.5" fill="${c.cream}" ${s}/><circle class="d" cx="${x}" cy="-146.5" r="3.2" fill="${c.hoodie}"/></g>`;
+    const eyeArt = d => `<path d="M${-21.5 * d}-44.5Q${-13.5 * d}-52 ${-5 * d}-45.5Q${-5.5 * d}-38 ${-12.5 * d}-37.5Q${-19.5 * d}-37.5 ${-21.5 * d}-44.5z" fill="#fff"/>`;
+    const irisArt = x => `
+      <ellipse cx="${x}" cy="-43.6" rx="5" ry="5.6" fill="${eye}" stroke="${INK}" stroke-width="1.3"/>
+      <path d="M${x - 4.4}-45.4a5 5.6 0 0 1 8.8 0q-4.4-2-8.8 0z" fill="${mix(eye, INK, .55)}"/>
+      <ellipse cx="${x}" cy="-43.3" rx="2.1" ry="2.7" fill="${INK}"/>
+      <circle cx="${x - 1.9}" cy="-46" r="1.55" fill="#fff"/><circle cx="${x + 1.9}" cy="-41.2" r=".8" fill="#fff"/>`;
+
     return {
-      hood: `<ellipse cx="0" cy="-150" rx="47" ry="23" fill="${c.hoodieShade}" ${s}/>`,
+      hood: `<path d="M-52-138q-5-33 52-35q57 2 52 35q-52 17-104 0z" fill="${hoodSh}" ${s}/>`,
       thL: thigh, thR: thigh, shL: shin, shR: shin,
       torso: `
-        <path d="M-46 8-60-118q-2-32 26-34h68q28 2 26 34L46 8Q0 20-46 8z" fill="${c.hoodie}" ${s}/>
-        <path class="d" d="M-31-151Q0-120 31-151Q0-138-31-151z" fill="${c.hoodieShade}" ${s} stroke-width="2.5"/>
-        <path class="d" d="M-27-22l6-33h42l6 33z" fill="${c.hoodieShade}" ${s} stroke-width="2.5"/>
-        <path class="d" d="M-47-7Q0 6 47-7" fill="none" ${s} stroke-width="2.5"/>`,
+        <path d="M-50 9-64-116q-2-34 27-36h74q29 2 27 36L50 9Q0 22-50 9z" fill="${c.hoodie}" ${s}/>
+        <path class="d" d="M24-151h13q29 2 27 35L50 9q-12 4-27 6q9-80 1-166z" fill="${hoodSh}"/>
+        <path class="d" d="M-48-3Q0 9 48-3l2 11Q0 21-50 8z" fill="${hoodSh}" ${s} stroke-width="2.4"/>
+        <path class="d" d="M-30-22l6-34h48l6 34z" fill="${hoodSh}" ${s} stroke-width="2.5"/>
+        <path class="d" d="M-56-62q9 7 15 2M43-78q7-2 11-10M-20-78q20 8 40 0" ${line(2)} opacity=".55"/>
+        <path class="d" d="M-33-151Q0-114 33-151Q0-134-33-151z" fill="${hoodSh}" ${s} stroke-width="2.5"/>
+        <path class="d" d="M-40-110l-6 6 6 6M-25-110l6 6-6 6M-30-112l-5 16" fill="none" stroke="${c.cream}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        ${cup(-33, 10)}${cup(33, -10)}`,
       strL: string, strR: string,
       mug: `
         <path d="M-4-16q17 0 17 12T-4 8" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
@@ -145,22 +183,35 @@
         <g class="steam d" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M-24-34q-6-8 0-15t0-14"/><path d="M-12-36q-6-7 0-13t0-12"/></g>
         <g class="drops d" fill="#4a2c1a" stroke="${INK}" stroke-width="2"><circle cx="-22" cy="-46" r="4.5"/><circle cx="-8" cy="-64" r="3.2"/><circle cx="-30" cy="-72" r="2.6"/></g>`,
       uaL: upper, uaR: upper, faL: fore, faR: fore,
+      yostr: `<path class="d" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="d" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
+      yo: `
+        <circle r="13.5" fill="${c.hoodie}" ${s}/>
+        <circle class="d" r="8.2" fill="${c.cream}" stroke="${INK}" stroke-width="2"/>
+        <path class="d" d="M-4.6 0a4.6 4.6 0 0 1 4.6-4.6M4.6 0a4.6 4.6 0 0 1-4.6 4.6" fill="none" stroke="${c.hoodie}" stroke-width="2.6" stroke-linecap="round"/>
+        <circle class="d" r="1.8" fill="${INK}"/>`,
       head: `
-        <rect x="-10" y="-15" width="20" height="24" rx="7" fill="${c.skin}" ${s}/>
-        <circle cx="-32" cy="-45" r="7" fill="${c.skin}" ${s}/><circle cx="32" cy="-45" r="7" fill="${c.skin}" ${s}/>
-        <ellipse cx="0" cy="-48" rx="32" ry="36" fill="${c.skin}" ${s}/>
-        <g class="hairwind"><path d="M-26-88c-5-22 2-36 11-44c-1 14 5 23 10 28c0-18 8-30 17-37c-3 16 3 28 8 34c3-8 8-12 13-14c-3 12-5 22-7 33z" fill="${c.hair}" ${s}/></g>
-        <path d="M-34-45c-8-51 18-55 34-54c20-1 42 7 34 56l-5-17-7-8-9 7-8-11-11 9-9-9-8 11-7-3z" fill="${c.hair}" ${s}/>
-        <path d="M-37-50c-4-66 78-66 74 0" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>
-        <path class="d" d="M-37-50c-4-66 78-66 74 0" fill="none" stroke="${c.cream}" stroke-width="5.5" stroke-linecap="round"/>
-        <rect x="-47" y="-62" width="16" height="31" rx="7.5" fill="${c.cream}" ${s}/><rect x="31" y="-62" width="16" height="31" rx="7.5" fill="${c.cream}" ${s}/>
-        <circle class="d" cx="-39" cy="-46.5" r="3" fill="${c.hoodie}"/><circle class="d" cx="39" cy="-46.5" r="3" fill="${c.hoodie}"/>
+        <path d="M-10-20h20v24q-10 7-20 0z" fill="${c.skin}" ${s}/>
+        <path class="d" d="M-8.5-18h17v10q-8.5 7-17 0z" fill="${skinSh}"/>
+        <g class="hairwind"><path d="M-34-88-28-132-16-104-5-148 6-106 19-140 24-102 37-124 33-88z" fill="${c.hair}" ${s}/></g>
+        <path d="M-28-30-42-44-35-47-51-62-40-65-53-85-39-83C-40-98-26-106-14-104L-21-121-4-106 4-125 12-104 29-117 26-99C38-94 46-82 42-68L55-66 42-56 51-46 38-44 43-31 28-30z" fill="${c.hair}" ${s}/>
+        <ellipse cx="-27" cy="-42" rx="4.5" ry="7" fill="${c.skin}" ${s}/><ellipse cx="27" cy="-42" rx="4.5" ry="7" fill="${c.skin}" ${s}/>
+        <path d="M-26-54C-27-36-23-24-9-12Q0-5 9-12C23-24 27-36 26-54C26-82-26-82-26-54z" fill="${c.skin}" ${s}/>
+        <path class="d" d="M-25-56Q0-45 25-56V-70H-25z" fill="${skinSh}"/>
+        <path class="d" d="M25.5-54C26.5-36 22.5-24 9.5-12.5Q17-28 18.5-54z" fill="${skinSh}" opacity=".7"/>
         <g class="d">
-          <g class="eyes"><ellipse cx="-12" cy="-46" rx="3.4" ry="4.4" fill="${INK}"/><ellipse cx="12" cy="-46" rx="3.4" ry="4.4" fill="${INK}"/></g>
-          <path class="brow" d="M-19-57q7-4 13-1M6-58q6-3 13 1" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
-          <path class="mouth mouth--smile" d="M-8-29q8 7 17-1" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
-          <ellipse class="mouth mouth--o" cx="0" cy="-26" rx="6" ry="8" fill="#5a1f1a" stroke="${INK}" stroke-width="2.5"/>
-          <path class="mouth mouth--grin" d="M-11-32q11 17 22 0z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+          <g class="eyes">${eyeArt(1)}${eyeArt(-1)}<g class="iris">${irisArt(-12.8)}${irisArt(12.8)}</g></g>
+          <path class="lash" d="M-24.5-47l3 2.5Q-13.5-52-5-45.5M24.5-47l-3 2.5Q13.5-52 5-45.5" ${line(3)}/>
+          <path d="M1-34l-2.5 4.5h3" ${line(1.6)}/>
+          <path class="mouth mouth--smile" d="M-6-23.5q5 3.5 11-1.5l2-1.5" ${line(2.2)}/>
+          <g class="mouth mouth--o"><path d="M-6-26q6-4 12 0q0 13-6 13t-6-13z" fill="#5a1f1a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="0" cy="-16.6" rx="3" ry="1.9" fill="#e2685a"/></g>
+          <path class="mouth mouth--grin" d="M-9-27q9 4 18 0q-2 11-9 11t-9-11z" fill="#fff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+          <path class="sweat" d="M34-78q6.5 10 0 14q-6.5-4 0-14z" fill="#cfeaff" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+        </g>
+        <path d="M-32-35C-40-68-24-92 0-92C24-92 40-68 32-35L28-54 23-47 17-61 11-50 5-63 0-44-6-61-12-50-18-62-24-48-28-55z" fill="${c.hair}" ${s}/>
+        <g class="d">
+          <path d="M-23-71q4-7 10-9l-1 5q-4 2-6 7zM-8-82q6-2 11-1l-3 4q-4 0-7 1zM9-81q8 2 12 9l-5-2q-3-4-7-4z" fill="${hairHi}"/>
+          <path d="M0-47l4-19M-12-52l3-17M11-52l1-17M-24-50l1-15M23-49l-2-16M-30-40l-2-18M30-40l2-18" fill="none" stroke="${hairHi}" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>
+          <path class="brow" d="M-22-55l13 3.4M22-55l-13 3.4" ${line(2.4)}/>
         </g>`,
     };
   }
@@ -417,30 +468,32 @@
   /* =====================================================================
      5. The character
      ===================================================================== */
-  const RIG = { hipX: 24, thigh: 86, shin: 84, shX: 56, shY: -132, upper: 62, fore: 62, neckY: -150 };
+  const RIG = { hipX: 24, thigh: 92, shin: 90, shX: 56, shY: -132, upper: 62, fore: 62, neckY: -150 };
   const POSES = {
-    sit:   { torso: 0, head: 0,  thL: 60, thR: 60, thS: .72, shL: -5,  shR: -5,   uaL: 22,  faL: 140, uaR: 26,  faR: 14,  fsL: 1, fsR: .62, wind: 0,  free: 0, str: 0 },
+    sit:   { torso: 0, head: -4, thL: 54, thR: 64, thS: .72, shL: 4,   shR: -16,  uaL: 22,  faL: 140, uaR: 30,  faR: 76,  fsL: 1, fsR: 1,   wind: 0,  free: 0, str: 0 },
     fall:  { torso: 0, head: -8, thL: 26, thR: 40, thS: 1,   shL: -20, shR: 14,  uaL: 122, faL: 152, uaR: 132, faR: 100, fsL: 1, fsR: 1,   wind: 1,  free: 1, str: 162 },
     brace: { torso: 0, head: 4,  thL: 10, thR: 10, thS: 1,   shL: 4,   shR: 4,   uaL: 80,  faL: 96,  uaR: 80,  faR: 96,  fsL: 1, fsR: 1,   wind: .6, free: 0, str: 120 },
     squat: { torso: 0, head: 10, thL: 64, thR: 64, thS: 1,   shL: -24, shR: -24, uaL: 50,  faL: 64,  uaR: 50,  faR: 64,  fsL: 1, fsR: 1,   wind: 0,  free: 0, str: 20 },
-    cheer: { torso: 0, head: -4, thL: 12, thR: 12, thS: 1,   shL: 5,   shR: 5,   uaL: 150, faL: 168, uaR: 152, faR: 164, fsL: 1, fsR: 1,   wind: 0,  free: 0, str: 0 },
+    cheer: { torso: 0, head: -5, thL: 13, thR: 13, thS: 1,   shL: 5,   shR: 5,   uaL: 138, faL: 170, uaR: 36,  faR: 66,  fsL: 1, fsR: 1,   wind: 0,  free: 0, str: 0 },
   };
   const PK = Object.keys(POSES.sit);
   const actor = {
     el: $('.actor'), body: $('.actor__body'), wind: $('.actor__wind'), svg: $('.actor__svg'),
-    parts: {}, cur: { ...POSES.sit }, vel: {}, target: {}, state: 'sit',
-    fx: null, fy: 0, landedAt: 0, footY: 190, blinkAt: 2, wasSeated: true,
+    parts: {}, cur: { ...POSES.sit }, vel: {}, target: {}, state: '',
+    fx: null, fy: 0, landedAt: 0, footY: 204, blinkAt: 2, wasSeated: true, handR: [0, 0],
   };
   PK.forEach(p => { actor.vel[p] = 0; });
 
   function buildActor() {
     const art = actorArt();
-    const order = ['hood', 'thL', 'thR', 'shL', 'shR', 'torso', 'strL', 'strR', 'mug', 'uaL', 'uaR', 'faL', 'faR', 'head'];
+    const order = ['hood', 'thL', 'thR', 'shL', 'shR', 'torso', 'strL', 'strR', 'mug', 'uaL', 'uaR', 'faL', 'faR', 'yostr', 'yo', 'head'];
     const layer = cls => `<g class="${cls}">${order.map(n => `<g data-p="${n}">${art[n]}</g>`).join('')}</g>`;
     actor.svg.innerHTML = layer('ol') + layer('art');
     order.forEach(n => { actor.parts[n] = $$(`[data-p="${n}"]`, actor.svg); });
     actor.hairwind = $$('.hairwind', actor.svg);
     actor.eyes = $('.art .eyes', actor.svg);
+    actor.iris = $('.art .iris', actor.svg);
+    actor.yoStr = $$('.art [data-p="yostr"] path', actor.svg);
     actor.steam = $('.art .steam', actor.svg);
     actor.drops = $('.art .drops', actor.svg);
   }
@@ -466,7 +519,7 @@
       const kx = hx + side * Math.sin(ta) * RIG.thigh * p.thS, ky = Math.cos(ta) * RIG.thigh * p.thS;
       setPart('th' + L, hx, 0, -side * p['th' + L], 1, p.thS);
       setPart('sh' + L, kx, ky, -side * p['sh' + L]);
-      footY = Math.max(footY, ky + Math.cos(sa) * (RIG.shin + 22));
+      footY = Math.max(footY, ky + Math.cos(sa) * (RIG.shin + 24));
       // arm
       const [sx, sy] = rot(side * RIG.shX, RIG.shY);
       const ua = p['ua' + L] * D2R, fa = p['fa' + L] * D2R, fs = p['fs' + L];
@@ -474,6 +527,7 @@
       setPart('ua' + L, sx, sy, -side * p['ua' + L]);
       setPart('fa' + L, ex, ey, -side * p['fa' + L], 1, fs);
       if (side < 0) handL = [ex - Math.sin(fa) * RIG.fore * fs, ey + Math.cos(fa) * RIG.fore * fs];
+      else actor.handR = [ex + Math.sin(fa) * (RIG.fore + 7) * fs, ey + Math.cos(fa) * (RIG.fore + 7) * fs];
       // hoodie strings
       const [gx, gy] = rot(side * 11, -138);
       const flut = REDUCED ? 0 : Math.sin(t * 9 + side) * 14 * p.wind;
@@ -490,6 +544,54 @@
     const hw = `translate(0 -90) scale(1 ${(.1 + clamp(p.wind, 0, 1.1) * .9).toFixed(3)}) translate(0 90)`;
     actor.hairwind.forEach(h => h.setAttribute('transform', hw));
     actor.footY = footY;
+  }
+
+  /* The yo-yo: a weight on a string, simulated upright (screen-oriented) so it
+     hangs with gravity on the ground and trails overhead in the fall. */
+  const yo = { x: 0, y: 0, len: 12, spin: 0, ready: false };
+  const YO = { period: 4.4, down: .08, up: .64, back: .72, long: 150, short: 12 };
+  const yoCycle = t => (t % YO.period) / YO.period;
+  function yoFlick(t) {
+    const c = yoCycle(t);
+    if (c < YO.down) return -16 * Math.sin(c / YO.down * Math.PI);
+    if (c > YO.up && c < YO.back) return 12 * Math.sin((c - YO.up) / (YO.back - YO.up) * Math.PI);
+    return 0;
+  }
+  function yoFrame(t, dt, rDeg, state, air, sx, sy, sc) {
+    const a = rDeg * D2R, ca = Math.cos(a), sa = Math.sin(a);
+    const [hx, hy] = actor.handR;
+    const ax = hx * ca - hy * sa, ay = hx * sa + hy * ca;       // hand, upright space
+    let want = 118, sleeping = false;
+    if (REDUCED) want = 96;
+    else if (state === 'sit' || state === 'cheer') {
+      const c = yoCycle(t);
+      sleeping = c > YO.down && c < YO.up;
+      want = c < YO.up ? YO.long : YO.short;
+    } else if (state === 'squat') want = YO.short;
+    if (!yo.ready || REDUCED) { yo.ready = true; yo.len = want; yo.x = ax; yo.y = ay + want; yo.px = yo.x; yo.py = yo.y; }
+    const steps = Math.max(1, Math.ceil(dt * 120)), h = dt / steps;
+    for (let i = 0; i < steps && !REDUCED; i++) {
+      // the string pays out as fast as the weight falls, and winds back quickly
+      yo.len += clamp(want - yo.len, -520 * h, 900 * h);
+      let gx = Math.sin(t * 2.3) * 420 * air, gy = lerp(2600, -2300, clamp(air * 1.4, 0, 1));
+      // a nudge from the cursor
+      const qx = sx + yo.x * sc - S.px, qy = sy + yo.y * sc - S.py, qd = Math.hypot(qx, qy);
+      if (qd < 46 && qd > .01) { gx += qx / qd * 6500; gy += qy / qd * 3600; }
+      const damp = Math.exp(-h * (air > .3 ? 3.2 : 1.5));
+      const nx = yo.x + (yo.x - yo.px) * damp + gx * h * h, ny = yo.y + (yo.y - yo.py) * damp + gy * h * h;
+      yo.px = yo.x; yo.py = yo.y; yo.x = nx; yo.y = ny;
+      const dx = yo.x - ax, dy = yo.y - ay, d = Math.hypot(dx, dy) || 1;
+      if (d > yo.len) { yo.x = ax + dx / d * yo.len; yo.y = ay + dy / d * yo.len; }
+    }
+    yo.spin = (yo.spin + dt * (REDUCED ? 0 : sleeping ? 1500 : 620)) % 360;
+    // back to body space
+    const lx = yo.x * ca + yo.y * sa, ly = -yo.x * sa + yo.y * ca;
+    const slack = Math.max(0, yo.len - Math.hypot(yo.x - ax, yo.y - ay));
+    const mx = (ax + yo.x) / 2, my = (ay + yo.y) / 2 + slack * .6 * (air > .5 ? -1 : 1);
+    const cx = mx * ca + my * sa, cy = -mx * sa + my * ca;
+    setPart('yo', lx, ly, yo.spin);
+    const d = `M${hx.toFixed(1)} ${hy.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)}`;
+    actor.yoStr[0].setAttribute('d', d); actor.yoStr[1].setAttribute('d', d);
   }
 
   function actorFrame(t, dt) {
@@ -551,9 +653,9 @@
         T.head += Math.sin(t * 3.1) * 6;
       } else if (state === 'sit') {
         T.head += Math.sin(t * 1.3) * 2.2; T.faL += Math.sin(t * .9) * 4;
-        T.shR += Math.max(0, Math.sin(t * 7)) * 5;
+        T.shR += Math.max(0, Math.sin(t * 7)) * 5; T.faR += yoFlick(t);
       } else if (state === 'cheer') {
-        const w = Math.sin(t * 7) * 6; T.uaL += w; T.uaR -= w; T.faL += w; T.faR -= w; T.head += Math.sin(t * 3.5) * 4;
+        T.uaL += Math.sin(t * 2.6) * 5; T.faL += Math.sin(t * 2.6 + .6) * 5; T.head += Math.sin(t * 1.7) * 3; T.faR += yoFlick(t);
       }
     }
     const K = state === 'squat' ? 300 : state === 'cheer' ? 170 : 95, Dm = state === 'squat' ? 26 : 13;
@@ -566,16 +668,18 @@
       }
     });
     poseActor(actor.cur, t);
+    yoFrame(t, dt, r, state, air, x, y, sc);
 
     // eyes: follow the cursor while seated, blink now and then
     let ex = 0, ey = 0;
     if (state === 'sit' && S.px > -999) {
       const dx = S.px - x, dy = S.py - (y - 195 * sc), d = Math.hypot(dx, dy) || 1;
-      ex = dx / d * 2.4; ey = dy / d * 2;
+      ex = dx / d * 2.2; ey = dy / d * 1.4;
     }
     if (t > actor.blinkAt + .13) actor.blinkAt = t + rand(2, 5);
-    const bl = t > actor.blinkAt ? .12 : (state === 'cheer' ? .35 : (state === 'fall' || state === 'brace' ? 1.25 : 1));
-    actor.eyes.setAttribute('transform', `translate(${ex.toFixed(2)} ${(ey - 46).toFixed(2)}) scale(1 ${bl}) translate(0 46)`);
+    const bl = t > actor.blinkAt ? .1 : (state === 'sit' ? .86 : (state === 'fall' || state === 'brace' ? 1.3 : 1));
+    actor.eyes.setAttribute('transform', `translate(0 -46.5) scale(1 ${bl}) translate(0 46.5)`);
+    actor.iris.setAttribute('transform', `translate(${ex.toFixed(2)} ${ey.toFixed(2)})`);
 
     actor.el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
     actor.body.style.transform = `rotate(${r.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
@@ -683,7 +787,7 @@
     const wrap = $('.game'), cv = $('.game__canvas'), ctx = cv.getContext('2d');
     const scoreEl = $('.foot__score'), bestEl = $('.foot__best'), hint = $('.game__hint');
     const ch = C.character;
-    const PAL = { h: '#e8eef8', s: ch.skin, k: INK, o: ch.hoodie, c: ch.pants, w: '#ffffff' };
+    const PAL = { h: '#e8eef8', s: ch.skin, k: INK, o: ch.hoodie, c: lum(ch.pants) < .42 ? mix(ch.pants, '#ffffff', .5) : ch.pants, w: '#ffffff' };
     const TOP = ['...hhhhh...', '..hhhhhhh..', '..hsssssh..', '..sksssks..', '...sssss...', '..ooooooo..', '.ooooooooo.', '.ooooooooo.', '.sooooooos.', '..ooooooo..', '..ccccccc..'];
     const LEGS = [['..ccc.ccc..', '.cc.....cc.', '.ww.....ww.'], ['...ccccc...', '...cc.cc...', '...ww.ww...']];
     const PX = 3, SW = 11 * PX, SH = 14 * PX, GLYPHS = ['{}', '[]', '<>', '()', '/>', '=>'];
