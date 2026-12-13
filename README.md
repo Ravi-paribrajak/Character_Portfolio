@@ -2,6 +2,8 @@
 
 My portfolio, where I get knocked out of my chair and fall through the whole page.
 
+**[See it live](https://ravi-paribrajak.github.io/Character_Portfolio/)**
+
 Open source, plain HTML, CSS and JavaScript, no build step. Fork it and make it yours.
 
 It opens on a morning sky with my name in giant letters and me sitting in front of it, coffee in one hand and a yo-yo in the other. Scroll, and I leave the chair. I tumble past the About section, the projects and the timeline while the sky goes from morning to golden hour to night, and I land on my feet next to the contact link. The coffee survives. So does the yo-yo.
