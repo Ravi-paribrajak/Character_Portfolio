@@ -121,39 +121,38 @@
     const line = w => `fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
     const dark = lum(c.pants) < .42;
     const skinSh = mix(c.skin, '#6b2f16', .3), hoodSh = c.hoodieShade;
-    const pantsSh = mix(c.pants, '#000000', dark ? .34 : .16);
+    const pantsSh = mix(c.pants, '#000000', dark ? .38 : .16);
     const fold = `fill="none" stroke="${dark ? mix(c.pants, '#ffffff', .3) : mix(c.pants, INK, .5)}" stroke-width="2.2" stroke-linecap="round"`;
     const hairHi = mix(c.hair, '#9fb6e6', .36), eye = c.eyes || '#f39a2e';
 
-    const thigh = `
-      <path d="M-26-6q0-17 26-17t26 17q2 50-4 94q-22 11-44 0q-6-44-4-94z" fill="${c.pants}" ${s}/>
-      <path class="d" d="M9-22q17 3 17 16q2 50-4 94q-8 4-17 5q7-56 4-115z" fill="${pantsSh}"/>
-      <path class="d" d="M-16 20q10 9 21 3M-18 56q12 8 23-3" ${fold}/>`;
-    const shin = `
-      <path d="M-21 80q-9 24 3 30h36q12-6 3-30z" fill="${c.shoes}" ${s}/>
-      <path class="d" d="M-19 98q19-9 38 0" ${line(2.2)}/>
-      <path class="d" d="M-6 87l2 7M3 87l2 7" fill="none" stroke="${c.hoodie}" stroke-width="3" stroke-linecap="round"/>
-      <path d="M-24 104q-3 10 8 11h32q11-1 8-11q-24 6-48 0z" fill="#fff" ${s}/>
-      <path class="d" d="M-18 110q18 3.5 36 0" fill="none" stroke="${c.hoodie}" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M-22-6q22-13 44 0q2 44 8 90q-30 11-60 0q6-46 8-90z" fill="${c.pants}" ${s}/>
-      <path class="d" d="M9-12q11 2 13 6q2 44 8 90q-10 4-22 5q6-52 1-101z" fill="${pantsSh}"/>
-      <path class="d" d="M-19 28q8 6 17 2M-23 60q11 9 25 4M-9 75q17 4 30-5" ${fold}/>`;
-    const upper = `
-      <path d="M-18-6q0-16 18-16t18 16l-2 70q-16 8-32 0z" fill="${c.hoodie}" ${s}/>
-      <path class="d" d="M6-21q12 2 12 15l-2 70q-6 3-13 4q6-44 3-89z" fill="${hoodSh}"/>
-      <path class="d" d="M-12 34q8 6 15 2" ${line(2)}/>`;
+    // Limbs are capsules with round ends centred on the joints, so two segments
+    // of the same colour meet as one piece at any angle (see buildActor).
+    const thigh = o => `
+      <path class="b" d="M-25 0A25 25 0 0 1 25 0L22 92A22 22 0 0 1-22 92z" fill="${c.pants}" ${s}/>
+      <path class="d" d="M-25 0A25 25 0 0 1 25 0L24.4 22Q0 31-24.4 22z" fill="${pantsSh}"/>
+      <path class="d" d="M${-o * 19} 40q${o * 9} 8 ${o * 20} 3" ${fold}/>`;
+    const shin = o => `
+      <path d="M-21 82q-9 24 3 30h36q12-6 3-30z" fill="${c.shoes}" ${s}/>
+      <path class="d" d="M-19 100q19-9 38 0" ${line(2.2)}/>
+      <path class="d" d="M-6 89l2 7M3 89l2 7" fill="none" stroke="${c.hoodie}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-24 106q-3 10 8 11h32q11-1 8-11q-24 6-48 0z" fill="#fff" ${s}/>
+      <path class="d" d="M-18 112q18 3.5 36 0" fill="none" stroke="${c.hoodie}" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="b" d="M-22 0A22 22 0 0 1 22 0L28 86Q0 98-28 86z" fill="${c.pants}" ${s}/>
+      <path class="d" d="M-28 86Q0 98 28 86" ${line(3)}/>
+      <path class="d" d="M${o * 6} 18h${o * 16}l${o * 1.5} 27h${-o * 17.5}zM${o * 6} 26h${o * 16.5}" ${fold} stroke-linejoin="round"/>
+      <path class="d" d="M${-o * 15} 9q${o * 7} 6 ${o * 15} 2M-23 64q11 9 27 4M-10 77q18 4 32-5" ${fold}/>`;
+    const upper = o => `
+      <path class="b" d="M-18 0A18 18 0 0 1 18 0L15 62A15 15 0 0 1-15 62z" fill="${c.hoodie}" ${s}/>
+      <path class="d" d="M${-o * 17.6} 10L${-o * 16} 44" ${line(3)}/>
+      <path class="d" d="M${-o * 10} 46q${o * 8} 6 ${o * 16} 1" ${line(1.8)} opacity=".5"/>`;
     const fore = `
-      <path d="M-9 51q-4 19 9 22q13-3 9-22z" fill="${c.skin}" ${s}/>
-      <path class="d" d="M-3 65v5M2 66v5" ${line(1.6)}/>
-      <path d="M-16-8q16-9 32 0l-3 54h-26z" fill="${c.hoodie}" ${s}/>
-      <path class="d" d="M6-12q8 2 10 4l-3 54h-9q5-30 2-58z" fill="${hoodSh}"/>
-      <rect x="-14.5" y="43" width="29" height="12" rx="5" fill="${hoodSh}" ${s}/>
-      <path class="d" d="M-7 45v8M0 45v8M7 45v8" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>`;
+      <path d="M-9 53q-4 19 9 22q13-3 9-22z" fill="${c.skin}" ${s}/>
+      <path class="d" d="M-3 67v5M2 68v5" ${line(1.6)}/>
+      <path class="b" d="M-15 0A15 15 0 0 1 15 0L13.5 50h-27z" fill="${c.hoodie}" ${s}/>
+      <path class="d" d="M-9 30q8 5 17 0" ${line(1.8)} opacity=".5"/>
+      <rect x="-15" y="44" width="30" height="13" rx="5.5" fill="${hoodSh}" ${s}/>
+      <path class="d" d="M-7 46.5v8M0 46.5v8M7 46.5v8" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round" opacity=".4"/>`;
     const string = `<path class="d" d="M0 0v26" fill="none" stroke="${c.cream}" stroke-width="3.5" stroke-linecap="round"/><circle class="d" cx="0" cy="29" r="3.2" fill="${c.cream}" stroke="${INK}" stroke-width="1.5"/>`;
-    const cup = (x, r) => `
-      <path d="M${x}-162q0-12 ${-x * .5}-16" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
-      <path class="d" d="M${x}-162q0-12 ${-x * .5}-16" fill="none" stroke="${c.cream}" stroke-width="4" stroke-linecap="round"/>
-      <g transform="rotate(${r} ${x} -146)"><rect x="${x - 9}" y="-162" width="18" height="31" rx="8.5" fill="${c.cream}" ${s}/><circle class="d" cx="${x}" cy="-146.5" r="3.2" fill="${c.hoodie}"/></g>`;
     const eyeArt = d => `<path d="M${-21.5 * d}-44.5Q${-13.5 * d}-52 ${-5 * d}-45.5Q${-5.5 * d}-38 ${-12.5 * d}-37.5Q${-19.5 * d}-37.5 ${-21.5 * d}-44.5z" fill="#fff"/>`;
     const irisArt = x => `
       <ellipse cx="${x}" cy="-43.6" rx="5" ry="5.6" fill="${eye}" stroke="${INK}" stroke-width="1.3"/>
@@ -162,17 +161,20 @@
       <circle cx="${x - 1.9}" cy="-46" r="1.55" fill="#fff"/><circle cx="${x + 1.9}" cy="-41.2" r=".8" fill="#fff"/>`;
 
     return {
-      hood: `<path d="M-52-138q-5-33 52-35q57 2 52 35q-52 17-104 0z" fill="${hoodSh}" ${s}/>`,
-      thL: thigh, thR: thigh, shL: shin, shR: shin,
+      hood: `<path d="M-43-150Q-50-181 0-183Q50-181 43-150Q0-139-43-150z" fill="${hoodSh}" ${s}/>`,
+      thL: thigh(-1), thR: thigh(1), shL: shin(-1), shR: shin(1),
       torso: `
-        <path d="M-50 9-64-116q-2-34 27-36h74q29 2 27 36L50 9Q0 22-50 9z" fill="${c.hoodie}" ${s}/>
-        <path class="d" d="M24-151h13q29 2 27 35L50 9q-12 4-27 6q9-80 1-166z" fill="${hoodSh}"/>
-        <path class="d" d="M-48-3Q0 9 48-3l2 11Q0 21-50 8z" fill="${hoodSh}" ${s} stroke-width="2.4"/>
-        <path class="d" d="M-30-22l6-34h48l6 34z" fill="${hoodSh}" ${s} stroke-width="2.5"/>
-        <path class="d" d="M-56-62q9 7 15 2M43-78q7-2 11-10M-20-78q20 8 40 0" ${line(2)} opacity=".55"/>
-        <path class="d" d="M-33-151Q0-114 33-151Q0-134-33-151z" fill="${hoodSh}" ${s} stroke-width="2.5"/>
-        <path class="d" d="M-40-110l-6 6 6 6M-25-110l6 6-6 6M-30-112l-5 16" fill="none" stroke="${c.cream}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        ${cup(-33, 10)}${cup(33, -10)}`,
+        <path class="b" d="M-49 6C-56-40-70-90-74-132A18 18 0 0 1-56-150Q-38-153-22-158H22Q38-153 56-150A18 18 0 0 1 74-132C70-90 56-40 49 6Q0 18-49 6z" fill="${c.hoodie}" ${s}/>
+        <path class="d" d="M40-154Q50-152 56-150A18 18 0 0 1 74-132C70-90 56-40 49 6q-10 3-23 5Q48-70 40-154z" fill="${hoodSh}"/>
+        <path class="d" d="M-50.5-8Q0 4 50.5-8L49 6Q0 18-49 6z" fill="${hoodSh}"/>
+        <path class="d" d="M-50.5-8Q0 4 50.5-8" ${line(2.2)}/>
+        <path class="d" d="M-32-1v9M-11 2v9M11 2v9M32-1v9" ${line(1.3)} opacity=".35"/>
+        <path class="d" d="M-30-15-34-37q0-6 6-9l10-7h36l10 7q6 3 6 9l-4 22z" fill="${mix(c.hoodie, hoodSh, .5)}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+        <path class="d" d="M-34-37q9 3 12 14M34-37q-9 3-12 14" ${line(1.6)} opacity=".55"/>
+        <path class="d" d="M-63-72q9 7 16 2M-24-86q24 9 48 0" ${line(1.8)} opacity=".45"/>
+        <path class="d" d="M-17-160 0-132 17-160z" fill="#1d2027"/>
+        <path class="d" d="M-37-158Q-23-126 0-117Q23-126 37-158Q19-137 0-133Q-19-137-37-158z" fill="${hoodSh}" ${s} stroke-width="2.5"/>
+        <path class="d" d="M-41-108l-6 6 6 6M-26-108l6 6-6 6M-31-110l-5 16" fill="none" stroke="${c.cream}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
       strL: string, strR: string,
       mug: `
         <path d="M-4-16q17 0 17 12T-4 8" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
@@ -182,7 +184,7 @@
         <ellipse class="d" cx="-18" cy="-24" rx="16" ry="4.6" fill="#4a2c1a" ${s} stroke-width="2.5"/>
         <g class="steam d" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M-24-34q-6-8 0-15t0-14"/><path d="M-12-36q-6-7 0-13t0-12"/></g>
         <g class="drops d" fill="#4a2c1a" stroke="${INK}" stroke-width="2"><circle cx="-22" cy="-46" r="4.5"/><circle cx="-8" cy="-64" r="3.2"/><circle cx="-30" cy="-72" r="2.6"/></g>`,
-      uaL: upper, uaR: upper, faL: fore, faR: fore,
+      uaL: upper(-1), uaR: upper(1), faL: fore, faR: fore,
       yostr: `<path class="d" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="d" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
       yo: `
         <circle r="13.5" fill="${c.hoodie}" ${s}/>
@@ -486,9 +488,14 @@
 
   function buildActor() {
     const art = actorArt();
-    const order = ['hood', 'thL', 'thR', 'shL', 'shR', 'torso', 'strL', 'strR', 'mug', 'uaL', 'uaR', 'faL', 'faR', 'yostr', 'yo', 'head'];
-    const layer = cls => `<g class="${cls}">${order.map(n => `<g data-p="${n}">${art[n]}</g>`).join('')}</g>`;
-    actor.svg.innerHTML = layer('ol') + layer('art');
+    const g = n => `<g data-p="${n}">${art[n]}</g>`;
+    const legs = ['thL', 'thR', 'shL', 'shR'], top = ['torso', 'uaL', 'uaR', 'faL', 'faR'];
+    const order = ['hood', ...legs, ...top, 'strL', 'strR', 'mug', 'yostr', 'yo', 'head'];
+    // Trousers and hoodie are each drawn twice: every piece as an ink silhouette,
+    // then every piece as a flat fill on top. Outlines survive only around the
+    // whole garment, so a bent arm or leg has no seam at the joint.
+    const garment = (parts, between = '') => `<g class="ink">${parts.map(g).join('')}</g>${between}<g class="fl">${parts.map(g).join('')}</g>`;
+    actor.svg.innerHTML = `<g class="ol">${order.map(g).join('')}</g><g class="art">${g('hood')}${garment(legs)}${garment(top, g('mug'))}${g('strL')}${g('strR')}${g('yostr')}${g('yo')}${g('head')}</g>`;
     order.forEach(n => { actor.parts[n] = $$(`[data-p="${n}"]`, actor.svg); });
     actor.hairwind = $$('.hairwind', actor.svg);
     actor.eyes = $('.art .eyes', actor.svg);
@@ -501,8 +508,8 @@
   function setPart(name, x, y, r, sx, sy) {
     let t = `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)})`;
     if (sx !== undefined) t += ` scale(${sx.toFixed(3)} ${sy.toFixed(3)})`;
-    const pair = actor.parts[name];
-    pair[0].setAttribute('transform', t); pair[1].setAttribute('transform', t);
+    const els = actor.parts[name];
+    for (let i = 0; i < els.length; i++) els[i].setAttribute('transform', t);
   }
 
   function poseActor(p, t) {
